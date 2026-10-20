@@ -28,7 +28,7 @@ A [Next.js](https://nextjs.org/) application (App Router) that serves the Future
 
 | Model | What it holds | Public route |
 | --- | --- | --- |
-| `post-page` | Posts, events, and project results | `/post-page/[slug]` |
+| `post-page` | Posts, events, project results, and practices ([details](docs/practices/PRACTICE_PAGE_TYPE.md)) | `/post-page/[slug]` |
 | `info-page` | Projects, people, and organisations | `/project-page/[slug]`, `/person-page/[slug]`, `/organisation-page/[slug]` |
 | `tag` | Topics, methods, domains, countries, and related labels | Used across content |
 | `affiliations` | Links between people, organisations, and projects | Used across content |
