@@ -4,6 +4,8 @@
 **Date:** 2026-10-20
 **Status:** Approved
 
+> **Update (2026-12-05):** the practice date was dropped after review. Practices have no date field, the listing and dashboard sort by creation date, and Authors is required (prefilled with the logged-in user on new practices). The current behaviour is described in [`docs/practices/PRACTICE_PAGE_TYPE.md`](../../docs/practices/PRACTICE_PAGE_TYPE.md).
+
 ## Goal
 
 Add a new post sub-type called **practice**, alongside the existing post sub-types (`post`, `event`, `project result`). Practices live in the same Builder.io `post-page` model, are served from the same `/post/[slug]` route, and are listed at `/pages/practice`.

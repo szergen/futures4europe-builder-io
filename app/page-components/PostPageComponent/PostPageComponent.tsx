@@ -1,6 +1,6 @@
 "use client";
 import classNames from "classnames";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import style from "./PostPageComponent.module.css";
 import Tag, { TagProps } from "@app/shared-components/Tag/Tag";
 import Typography from "@app/shared-components/Typography/Typography";
@@ -139,7 +139,6 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
     projectResultMedia: post?.data?.projectResultMedia,
     mediaFiles: post?.data?.mediaFiles,
     projectResultPublicationDate: post?.data?.projectResultPublicationDate,
-    practiceDate: post?.data?.practiceDate,
     pageOwner: post?.data?.pageOwner,
     slug: post?.data?.slug,
   };
@@ -233,9 +232,6 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
         projectResultMedia: postData.projectResultMedia,
         projectResultPublicationDate: postData.projectResultPublicationDate,
 
-        // Practice-specific fields
-        practiceDate: postData.practiceDate,
-
         // Additional fields
         mediaFiles: postData.mediaFiles || [],
         // recommendations: postData.recommendations || 0,
@@ -324,9 +320,6 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
         projectResultAuthor: postData.projectAuthors || [],
         projectResultMedia: postData.projectResultMedia,
         projectResultPublicationDate: postData.projectResultPublicationDate,
-
-        // Practice-specific fields
-        practiceDate: postData.practiceDate,
 
         // Additional fields
         mediaFiles: postData.mediaFiles || [],
@@ -423,6 +416,7 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
   // }, [userDetails]);
 
   // #region for when the page is newly created to set defaultData
+  const hasDefaultedProjectAuthors = useRef(false);
   useEffect(() => {
     if (isLoggedIn && postData && isNewPost && pageType) {
       const postTag = tags.find((tag) => tag.name === pageType);
@@ -435,7 +429,12 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
       );
       if (defaultAuthorTag) {
         updatePostDataBasedOnKeyValue("authors", [defaultAuthorTag]);
-        // updatePostDataBasedOnKeyValue('projectAuthors', [defaultAuthorTag]);
+        // Only prefill once, so an author the user removed is not added back
+        // when the tags refresh (e.g. after creating a new tag).
+        if (pageType === "practice" && !hasDefaultedProjectAuthors.current) {
+          hasDefaultedProjectAuthors.current = true;
+          updatePostDataBasedOnKeyValue("projectAuthors", [defaultAuthorTag]);
+        }
       }
       // console.log('debug1->personInfoTag', personInfoTag);
       // if (personInfoTag) {
@@ -454,6 +453,9 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
   console.log("postdatadata", postData);
 
   const isPractice = postData?.pageType?.[0]?.name?.toLowerCase() === "practice";
+
+  const isAuthorsMissing = isPractice && !postData.projectAuthors?.length;
+  const checkRequiredFields = () => isAuthorsMissing;
 
   const foresightMethodsList = (
     <TagListComponent
@@ -507,10 +509,14 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
               setIsEditModeOn(!isEditModeOn);
               setDefaultPostData(postData);
             }}
-            disabled={isEditModeOn && checkValidationErrors()}
+            disabled={
+              isEditModeOn && (checkValidationErrors() || checkRequiredFields())
+            }
             className={classNames(
               "btn btn-save",
-              isEditModeOn && checkValidationErrors() && "bg-gray-400",
+              isEditModeOn &&
+                (checkValidationErrors() || checkRequiredFields()) &&
+                "bg-gray-400",
             )}
           >
             {!isEditModeOn ? "Edit Page" : "Publish Page"}
@@ -618,6 +624,9 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
         />
       ) : (
         ""
+      )}
+      {isEditModeOn && isAuthorsMissing && (
+        <span className="text-red-500 text-xs">* Required</span>
       )}
       {/* )} */}
       {isPractice && foresightMethodsList}

@@ -21,9 +21,7 @@ const Hero = ({ title, subtitle, pageType, children }: HeroProps) => {
       case 'project-result':
         return 'sorted by result publication date';
       case 'practice':
-        return 'sorted by practice date';
-      case 'practice':
-        return 'sorted by practice date';
+        return 'sorted by creation date';
       case 'organisation':
         return 'sorted by published date';
       case 'person':

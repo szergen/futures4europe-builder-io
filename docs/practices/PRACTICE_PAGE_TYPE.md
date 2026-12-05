@@ -14,7 +14,7 @@ Practices are entries of the Builder.io `post-page` model whose **first page-typ
 |-----|---------------|
 | `/post/<slug>` | A single practice (view + edit for owners) |
 | `/post/New_Post?pageType=practice` | Create a new practice |
-| `/pages/practice` | All practices, sorted by practice date (newest first) |
+| `/pages/practice` | All practices, sorted by creation date (newest first) |
 | `/dashboard/practices` | Practices the logged-in user has access to |
 
 The header shows a **Practices** tag with the number of practice pages, in this order: Projects, Results, Events, Practices, Posts, Organisations, People.
@@ -25,12 +25,13 @@ The header shows a **Practices** tag with the number of practice pages, in this 
 |---------------------|---------------------------|
 | Title | `title` |
 | Subtitle | `subtitle` |
-| Date | `practiceDate` (`YYYY-MM-DD`) |
-| Authors | `projectResultAuthor` |
+| Authors (required) | `projectResultAuthor` |
 | Foresight Methods | `methods` |
 | Body (texts + images) | `postContentRIch1..10`, `postImage1..10` |
 | Content related to this practice | `internalLinks` |
 | Templates for applying this Practice | `mediaFiles` |
+
+Practices have no date field. Authors is required: Publish Page stays disabled while it is empty. A new practice starts with the logged-in user as author, who can be removed.
 
 Country, people, domains, project, organisation and all event / project-result fields are hidden for practices. In the page-type picker, `practice` cannot be combined with `post`, `event` or `project result`.
 
@@ -39,7 +40,6 @@ Country, people, domains, project, organisation and all event / project-result f
 | Item | Value |
 |------|-------|
 | Page-type tag | `tag` entry `practice` (`tagType: "page type"`), id `e1dfadde5f5a4efc9ba5766aa3ce8f37` |
-| Model field | `practiceDate` (text) on `post-page` |
 | Mock pages | `/post/participatory-scenario-building-for-regional-futures-prc01` (id `789c066d122c4b94b63d0bf8b242cfb1`), `/post/delphi-survey-for-policy-roadmaps-prc02` (id `9948ffd3959140f88b27b3857fad042e`) |
 
 The mock pages are marked `[MOCK PRACTICE – for testing]` in their first paragraph. Delete or unpublish them in Builder.io before going live.
@@ -48,7 +48,6 @@ The mock pages are marked `[MOCK PRACTICE – for testing]` in their first parag
 
 | Concern | File |
 |---------|------|
-| Read / write `practiceDate` | `app/utils/builderPostUtils.ts` |
 | Page-type filtering (`practice` vs `post`) | `app/utils/parse-utils.ts` |
 | Field forking | `app/page-components/PostPageComponent/PostPageComponent.tsx`, `.../components/HeaderComponent/HeaderComponent.tsx` |
 | New practice entry point | `app/post/New_Post/page.tsx` |
@@ -62,8 +61,8 @@ The mock pages are marked `[MOCK PRACTICE – for testing]` in their first parag
 ## Manual test checklist
 
 1. Header shows Projects, Results, Events, Practices, Posts, Organisations, People; Practices shows a count.
-2. `/pages/practice` lists both mock practices, newest practice date first; `/pages/post` does not list them.
+2. `/pages/practice` lists both mock practices, newest first; `/pages/post` does not list them.
 3. Opening a mock practice shows only the fields above, with "Content related to this practice" and "Templates for applying this Practice".
-4. Logged in as an owner: Edit Page shows the practice date picker; publishing persists `practiceDate`.
-5. "Add Practice" (account dropdown or `/dashboard/practices`) opens `/post/New_Post?pageType=practice` with the `practice` tag preselected.
+4. Logged in as an owner: Edit Page shows no date picker; removing every author disables Publish Page and shows "* Required".
+5. "Add Practice" (account dropdown or `/dashboard/practices`) opens `/post/New_Post?pageType=practice` with the `practice` tag preselected and the logged-in user as author.
 6. On `/pages/practice`, the search bar is pre-filtered to "Practice".

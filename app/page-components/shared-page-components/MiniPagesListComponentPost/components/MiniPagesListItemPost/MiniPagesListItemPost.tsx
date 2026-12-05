@@ -82,7 +82,7 @@ const PAGE_TYPE_SORT_CONFIG: Record<SortConfigKey, PageTypeSortConfig> = {
     priority: 3,
   },
   [PageType.Practice]: {
-    sortField: "practiceDate",
+    sortField: "_createdDate",
     fallbackField: "_createdDate",
     priority: 3,
   },

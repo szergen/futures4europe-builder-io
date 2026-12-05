@@ -25,7 +25,6 @@ export type MiniPagePostProps = {
   eventStartDate?: string;
   eventEndDate?: string;
   projectResultPublicationDate?: string;
-  practiceDate?: string;
   organisationAffiliations?: Array<{ organisation: string; role: string }>;
   organisationEstablishedDate?: string;
   date?: string;
@@ -63,7 +62,6 @@ export const MiniPagePost: React.FC<MiniPagePostProps> = (props) => {
     eventStartDate,
     eventEndDate,
     projectResultPublicationDate,
-    practiceDate,
     organisationAffiliations,
     organisationEstablishedDate,
     date,
@@ -214,11 +212,6 @@ export const MiniPagePost: React.FC<MiniPagePostProps> = (props) => {
           {projectResultPublicationDate && (
             <span className={classNames(style.projectDates)}>
               {dayjs(projectResultPublicationDate).format('MMMM YYYY')}
-            </span>
-          )}
-          {practiceDate && (
-            <span className={classNames(style.projectDates)}>
-              {dayjs(practiceDate).format('DD MMMM YYYY')}
             </span>
           )}
         </Typography>

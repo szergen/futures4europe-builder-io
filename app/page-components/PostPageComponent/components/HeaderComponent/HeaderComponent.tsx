@@ -39,7 +39,6 @@ export type HeaderComponentProps = {
       thumbnail: string;
     };
     projectResultPublicationDate?: string;
-    practiceDate?: string;
     eventRegistration?: string;
   };
   isEditModeOn: boolean;
@@ -522,35 +521,6 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
                   }}
                 />
                 {/* <span className="ml-4">End Date</span> */}
-              </div>
-            )}
-          </div>
-        )}
-        {/* Practice Date */}
-        {isPractice && (
-          <div>
-            {!isEditModeOn ? (
-              post?.practiceDate && (
-                <Typography
-                  tag="p"
-                  className="text-gray-500 text-sm font-bold mt-3"
-                >
-                  {dayjs(post.practiceDate).format("DD MMMM YYYY")}
-                </Typography>
-              )
-            ) : (
-              <div className="flex items-center mt-4">
-                <DatePickerComponent
-                  placeholder="Practice Date"
-                  dateFormate="YYYY-MM-DD"
-                  date={post?.practiceDate ? new Date(post.practiceDate) : null}
-                  onChange={(value) =>
-                    updatePostDataBasedOnKeyValue(
-                      "practiceDate",
-                      dayjs(value).format("YYYY-MM-DD")
-                    )
-                  }
-                />
               </div>
             )}
           </div>

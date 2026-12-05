@@ -219,12 +219,7 @@ export default function DashboardPractices() {
                           postPage?.data?.pageTypes[0]?.name === "practice",
                       )
                       .sort((a, b) => {
-                        // Get practiceDate or fallback to _createdDate
                         const getDate = (item: any) => {
-                          const practiceDate = item?.data?.practiceDate;
-                          if (practiceDate) {
-                            return new Date(practiceDate).getTime();
-                          }
                           const createdDate =
                             item?.data?.createdDate ||
                             item?._createdDate?.$date ||
@@ -266,7 +261,6 @@ export default function DashboardPractices() {
                                   postPage?.data?.postImage1?.url ||
                                   PLACEHOLDER_IMAGE
                                 }
-                                practiceDate={postPage?.data?.practiceDate}
                                 projectResultAuthor={postPage?.data?.projectResultAuthor?.slice(
                                   0,
                                   3,
