@@ -1,6 +1,6 @@
 "use client";
 import classNames from "classnames";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import style from "./PostPageComponent.module.css";
 import Tag, { TagProps } from "@app/shared-components/Tag/Tag";
 import Typography from "@app/shared-components/Typography/Typography";
@@ -362,7 +362,8 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
           tag?.tagType === "page type" &&
           !tag?.name?.includes("info") &&
           tag?.name !== "event" &&
-          tag?.name !== "post",
+          tag?.name !== "post" &&
+          tag?.name !== "practice",
       );
     }
     if (firstTagName === "event") {
@@ -371,7 +372,8 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
           tag?.tagType === "page type" &&
           !tag?.name?.includes("info") &&
           tag?.name !== "project result" &&
-          tag?.name !== "post",
+          tag?.name !== "post" &&
+          tag?.name !== "practice",
       );
     }
     if (firstTagName === "post") {
@@ -380,7 +382,18 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
           tag?.tagType === "page type" &&
           !tag?.name?.includes("info") &&
           tag?.name !== "project result" &&
-          tag?.name !== "event",
+          tag?.name !== "event" &&
+          tag?.name !== "practice",
+      );
+    }
+    if (firstTagName === "practice") {
+      return tags?.filter(
+        (tag) =>
+          tag?.tagType === "page type" &&
+          !tag?.name?.includes("info") &&
+          tag?.name !== "project result" &&
+          tag?.name !== "event" &&
+          tag?.name !== "post",
       );
     }
     // ...rest of conditions
@@ -403,6 +416,7 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
   // }, [userDetails]);
 
   // #region for when the page is newly created to set defaultData
+  const hasDefaultedProjectAuthors = useRef(false);
   useEffect(() => {
     if (isLoggedIn && postData && isNewPost && pageType) {
       const postTag = tags.find((tag) => tag.name === pageType);
@@ -415,7 +429,12 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
       );
       if (defaultAuthorTag) {
         updatePostDataBasedOnKeyValue("authors", [defaultAuthorTag]);
-        // updatePostDataBasedOnKeyValue('projectAuthors', [defaultAuthorTag]);
+        // Only prefill once, so an author the user removed is not added back
+        // when the tags refresh (e.g. after creating a new tag).
+        if (pageType === "practice" && !hasDefaultedProjectAuthors.current) {
+          hasDefaultedProjectAuthors.current = true;
+          updatePostDataBasedOnKeyValue("projectAuthors", [defaultAuthorTag]);
+        }
       }
       // console.log('debug1->personInfoTag', personInfoTag);
       // if (personInfoTag) {
@@ -432,6 +451,28 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
 
   const saveOrCreateHandler = isNewPost ? createNewPost : updateDataToServer;
   console.log("postdatadata", postData);
+
+  const isPractice = postData?.pageType?.[0]?.name?.toLowerCase() === "practice";
+
+  const isAuthorsMissing = isPractice && !postData.projectAuthors?.length;
+  const checkRequiredFields = () => isAuthorsMissing;
+
+  const foresightMethodsList = (
+    <TagListComponent
+      tagList={postData.foreSightMethods}
+      tagListTitle="Foresight Methods"
+      placeholder="Add one or more foresight method tags relevant to your post"
+      isEditModeOn={isEditModeOn}
+      tags={tags?.filter((tag) => tag?.tagType === "foresight method")}
+      selectedValues={postData.foreSightMethods?.map(
+        (method: any) => method?.name,
+      )}
+      updatePostData={(value) =>
+        updatePostDataBasedOnKeyValue("foreSightMethods", value)
+      }
+      tagType="foresight method"
+    />
+  );
 
   return (
     <div className={classNames("m-auto mb-20", style.postContainer)}>
@@ -468,10 +509,14 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
               setIsEditModeOn(!isEditModeOn);
               setDefaultPostData(postData);
             }}
-            disabled={isEditModeOn && checkValidationErrors()}
+            disabled={
+              isEditModeOn && (checkValidationErrors() || checkRequiredFields())
+            }
             className={classNames(
               "btn btn-save",
-              isEditModeOn && checkValidationErrors() && "bg-gray-400",
+              isEditModeOn &&
+                (checkValidationErrors() || checkRequiredFields()) &&
+                "bg-gray-400",
             )}
           >
             {!isEditModeOn ? "Edit Page" : "Publish Page"}
@@ -481,7 +526,10 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
               onClick={() => {
                 setPostData(defaultPostData);
                 setIsEditModeOn(!isEditModeOn);
-                isNewPost && router.push(`/dashboard/posts`);
+                isNewPost &&
+                  router.push(
+                    isPractice ? `/dashboard/practices` : `/dashboard/posts`,
+                  );
               }}
               className="btn btn-edit"
             >
@@ -577,7 +625,11 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
       ) : (
         ""
       )}
+      {isEditModeOn && isAuthorsMissing && (
+        <span className="text-red-500 text-xs">* Required</span>
+      )}
       {/* )} */}
+      {isPractice && foresightMethodsList}
       {/* Post Content */}
       <ContentComponent
         contentText={postData.contentText}
@@ -635,7 +687,8 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
         </>
       )}
       {/* Post People */}
-      {postData?.pageType?.[0]?.name?.toLowerCase() !== "post" ? (
+      {postData?.pageType?.[0]?.name?.toLowerCase() !== "post" &&
+      !isPractice ? (
         <TagListComponent
           tagList={postData.people}
           tagListTitle={
@@ -655,66 +708,61 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
       ) : (
         ""
       )}
-      {/* Foresight Methods */}
-      <TagListComponent
-        tagList={postData.foreSightMethods}
-        tagListTitle="Foresight Methods"
-        placeholder="Add one or more foresight method tags relevant to your post"
-        isEditModeOn={isEditModeOn}
-        tags={tags?.filter((tag) => tag?.tagType === "foresight method")}
-        selectedValues={postData.foreSightMethods?.map(
-          (method: any) => method?.name,
-        )}
-        updatePostData={(value) =>
-          updatePostDataBasedOnKeyValue("foreSightMethods", value)
-        }
-        tagType="foresight method"
-      />
-      {/* Domains */}
-      <TagListComponent
-        tagList={postData.domains}
-        tagListTitle="Domains"
-        placeholder="Add one or more domain tags relevant to your post"
-        isEditModeOn={isEditModeOn}
-        tags={tags?.filter((tag) => tag?.tagType === "domain")}
-        selectedValues={postData.domains?.map((domain: any) => domain?.name)}
-        updatePostData={(value) =>
-          updatePostDataBasedOnKeyValue("domains", value)
-        }
-        tagType="domain"
-      />
-      {/* Project */}
-      <TagListComponent
-        tagList={postData.project}
-        tagListTitle="Project"
-        placeholder="Add one or more project tags relevant to your post"
-        isEditModeOn={isEditModeOn}
-        tags={tags?.filter((tag) => tag?.tagType === "project")}
-        selectedValues={postData.project?.map((project: any) => project?.name)}
-        updatePostData={(value) =>
-          updatePostDataBasedOnKeyValue("project", value)
-        }
-        tagType="project"
-      />
-      {/* Organisation */}
-      <TagListComponent
-        tagList={postData.organisation}
-        tagListTitle={
-          postData?.pageType?.[0]?.name?.toLowerCase() !== "event"
-            ? "Organisation"
-            : "Host Organisations"
-        }
-        placeholder="Add one or more organisation tags relevant to your post"
-        isEditModeOn={isEditModeOn}
-        tags={tags?.filter((tag) => tag?.tagType === "organisation")}
-        selectedValues={postData.organisation?.map(
-          (organisation: any) => organisation?.name,
-        )}
-        updatePostData={(value) =>
-          updatePostDataBasedOnKeyValue("organisation", value)
-        }
-        tagType="organisation"
-      />
+      {!isPractice && (
+        <>
+          {/* Foresight Methods */}
+          {foresightMethodsList}
+          {/* Domains */}
+          <TagListComponent
+            tagList={postData.domains}
+            tagListTitle="Domains"
+            placeholder="Add one or more domain tags relevant to your post"
+            isEditModeOn={isEditModeOn}
+            tags={tags?.filter((tag) => tag?.tagType === "domain")}
+            selectedValues={postData.domains?.map(
+              (domain: any) => domain?.name,
+            )}
+            updatePostData={(value) =>
+              updatePostDataBasedOnKeyValue("domains", value)
+            }
+            tagType="domain"
+          />
+          {/* Project */}
+          <TagListComponent
+            tagList={postData.project}
+            tagListTitle="Project"
+            placeholder="Add one or more project tags relevant to your post"
+            isEditModeOn={isEditModeOn}
+            tags={tags?.filter((tag) => tag?.tagType === "project")}
+            selectedValues={postData.project?.map(
+              (project: any) => project?.name,
+            )}
+            updatePostData={(value) =>
+              updatePostDataBasedOnKeyValue("project", value)
+            }
+            tagType="project"
+          />
+          {/* Organisation */}
+          <TagListComponent
+            tagList={postData.organisation}
+            tagListTitle={
+              postData?.pageType?.[0]?.name?.toLowerCase() !== "event"
+                ? "Organisation"
+                : "Host Organisations"
+            }
+            placeholder="Add one or more organisation tags relevant to your post"
+            isEditModeOn={isEditModeOn}
+            tags={tags?.filter((tag) => tag?.tagType === "organisation")}
+            selectedValues={postData.organisation?.map(
+              (organisation: any) => organisation?.name,
+            )}
+            updatePostData={(value) =>
+              updatePostDataBasedOnKeyValue("organisation", value)
+            }
+            tagType="organisation"
+          />
+        </>
+      )}
       {/* Content related to this Info Page */}
       <MiniPagesListComponentPost
         isEditModeOn={isEditModeOn}
@@ -722,7 +770,11 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
         handleUpdatePostData={(value) =>
           updatePostDataBasedOnKeyValue("internalLinks", value)
         }
-        title="Content related to this Page"
+        title={
+          isPractice
+            ? "Content related to this practice"
+            : "Content related to this Page"
+        }
       />
       {/* Files */}
       {/* {postData?.pageType?.[0]?.name?.toLowerCase() !== 'project result' && ( */}
@@ -731,6 +783,7 @@ function PostPageComponent({ pageTitle, post, isNewPost, pageType }: any) {
         isEditModeOn={isEditModeOn}
         mediaFiles={postData.mediaFiles}
         updatePostDataBasedOnKeyValue={updatePostDataBasedOnKeyValue}
+        title={isPractice ? "Templates for applying this Practice" : "Files"}
       />
       {/* )} */}
       {/* External Links */}

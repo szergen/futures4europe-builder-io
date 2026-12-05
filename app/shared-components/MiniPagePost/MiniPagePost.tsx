@@ -132,7 +132,8 @@ export const MiniPagePost: React.FC<MiniPagePostProps> = (props) => {
   const shouldShowPopularity =
     pageTypeTag?.name !== 'post' &&
     pageTypeTag?.name !== 'event' &&
-    pageTypeTag?.name !== 'project result';
+    pageTypeTag?.name !== 'project result' &&
+    pageTypeTag?.name !== 'practice';
 
   //Debugging
   // useEffect(() => {
